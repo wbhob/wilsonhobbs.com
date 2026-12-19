@@ -1,12 +1,42 @@
-<script>
+<script lang="ts">
+	import PageMeta from '$lib/components/molecules/PageMeta.svelte';
 	import Home from '$lib/components/pages/Home.svelte';
 	import Layout from '$lib/components/templates/Layout.svelte';
+	import {
+		PERSON_JSON_LD,
+		SITE_DESCRIPTION,
+		SITE_NAME,
+		SITE_URL,
+		WEBSITE_JSON_LD
+	} from '$lib/site';
+
+	const jsonLd = {
+		'@context': 'https://schema.org',
+		'@graph': [
+			WEBSITE_JSON_LD,
+			PERSON_JSON_LD,
+			{
+				'@type': 'ProfilePage',
+				'@id': `${SITE_URL}/#webpage`,
+				url: `${SITE_URL}/`,
+				name: `Home — ${SITE_NAME}`,
+				description: SITE_DESCRIPTION,
+				inLanguage: 'en-US',
+				isPartOf: { '@id': `${SITE_URL}/#website` },
+				mainEntity: { '@id': `${SITE_URL}/#person` }
+			}
+		]
+	};
 </script>
 
-<svelte:head>
-	<title>Home — Wilson Hobbs</title>
-	<meta name="description" content="Wilson Hobbs builds small, local language models. Previously head of engineering at Rivet and co-founder of Lobby, an AI workspace acquired by Rivet. Based in Brooklyn, New York." />
-</svelte:head>
+<PageMeta
+	title={`Home — ${SITE_NAME}`}
+	ogTitle={SITE_NAME}
+	description={SITE_DESCRIPTION}
+	path="/"
+	markdownPath="/index.md"
+	{jsonLd}
+/>
 
 <Layout>
 	<Home />

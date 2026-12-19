@@ -2,7 +2,84 @@
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
 
+:root {
+	color-scheme: light;
+	scrollbar-gutter: stable;
+}
+
 html,
 body {
 	font-family: Verdana, Geneva, Tahoma, sans-serif;
+	background-color: #ffffff;
+	color: #111827;
+}
+
+h1,
+h2,
+h3 {
+	text-wrap: balance;
+}
+
+.prose p {
+	text-wrap: pretty;
+}
+
+.skip-link {
+	position: absolute;
+	inset-inline-start: 1rem;
+	inset-block-start: -4rem;
+	background-color: #111827;
+	color: #ffffff;
+	padding: 0.625rem 1rem;
+	border-radius: 4px;
+	font-size: 0.875rem;
+	font-weight: 700;
+	text-decoration: none;
+	z-index: 1000;
+	transition: inset-block-start 0.15s ease;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+	inset-block-start: 1rem;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+	outline: 2px solid #111827;
+	outline-offset: 2px;
+	border-radius: 3px;
+}
+
+.breadcrumb li + li::before {
+	content: '/';
+	margin-inline: 0.5rem;
+	color: #6b7280;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+@media (forced-colors: active) {
+	a:focus-visible,
+	button:focus-visible,
+	[tabindex]:focus-visible {
+		outline: 2px solid Highlight;
+	}
+
+	.skip-link {
+		border: 2px solid CanvasText;
+	}
 }

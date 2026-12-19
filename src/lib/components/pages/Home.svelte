@@ -1,39 +1,8 @@
 <script lang="ts">
-	const work = [
-		{
-			title: 'Jazz Report',
-			caption: 'Every jazz show in NYC, updated daily',
-			href: 'https://jazz.report',
-			img: '/work/jazz.webp'
-		},
-		{
-			title: 'Play Filler!',
-			caption: 'Multiplayer color territory game',
-			href: 'https://filler.wilsonhobbs.com',
-			img: '/work/filler.webp'
-		},
-		{
-			title: 'Brutalist Ventures',
-			caption: 'Website design, 2021',
-			href: 'https://brutalist.vc',
-			img: '/work/brutalist.webp'
-		},
-		{
-			title: 'Lolli',
-			caption: 'Animated promo video, 2020 (as seen on CNN)',
-			href: 'https://www.youtube.com/watch?v=vbfSHygQ4uE',
-			img: '/work/lolli.webp'
-		},
-		{
-			title: 'Zoomer Company',
-			caption: 'Logo reveal video, 2020',
-			href: 'https://www.youtube.com/watch?v=bE9aU0BRJiM',
-			img: '/work/zoomer.webp'
-		}
-	];
+	import { AUTHOR, INVESTMENTS, WORK_ITEMS } from '$lib/site';
 </script>
 
-<main class="prose">
+<div class="prose">
 	<div>
 		<h1>wilson hobbs</h1>
 		<p>
@@ -43,16 +12,20 @@
 	</div>
 
 	<div class="not-prose grid gap-6 sm:grid-cols-2">
-		{#each work as { title, caption, href, img }}
-			<a {href} target="_new" class="group block">
+		{#each WORK_ITEMS as { title, caption, href, img, width, height }, index (href)}
+			<a {href} target="_blank" rel="noopener noreferrer" class="group block">
 				<img
 					src={img}
-					alt={title}
-					loading="lazy"
+					alt=""
+					{width}
+					{height}
+					loading={index < 2 ? 'eager' : 'lazy'}
+					fetchpriority={index === 0 ? 'high' : undefined}
+					decoding="async"
 					class="aspect-video w-full rounded-lg border border-gray-200 object-cover object-top transition group-hover:opacity-80"
 				/>
 				<p class="mt-2 font-bold group-hover:underline">{title}</p>
-				<p class="text-sm text-gray-500">{caption}</p>
+				<p class="text-sm text-gray-600">{caption}</p>
 			</a>
 		{/each}
 	</div>
@@ -60,9 +33,9 @@
 	<div>
 		<div class="flex items-baseline justify-between">
 			<h2>
-				<a href="https://www.rivet.tax" target="_new">Rivet</a>
+				<a href="https://www.rivet.tax" target="_blank" rel="noopener noreferrer">Rivet</a>
 			</h2>
-			<p class="text-sm text-gray-500">2024 – 2026</p>
+			<p class="text-sm text-gray-600">2024 – 2026</p>
 		</div>
 
 		<p>
@@ -76,9 +49,9 @@
 	<div>
 		<div class="flex items-baseline justify-between">
 			<h2>
-				<a href="https://www.lobby.so" target="_new">Lobby</a>
+				<a href="https://www.lobby.so" target="_blank" rel="noopener noreferrer">Lobby</a>
 			</h2>
-			<p class="text-sm text-gray-500">2021 – 2024</p>
+			<p class="text-sm text-gray-600">2021 – 2024</p>
 		</div>
 
 		<p>
@@ -95,27 +68,19 @@
 		<p>I angel invest small checks in my friends' companies.</p>
 
 		<ul>
-			<li>
-				<a target="_new" href="https://guild.xyz">Guild</a> – Access control protocol for Web 3
-			</li>
-			<li>
-				<a target="_new" href="https://www.arterial.design">Arterial</a> – Simulation for the future of
-				cities
-			</li>
-			<li>
-				<a target="_new" href="https://withpipeline.com">Pipeline</a> – AI Linkedin outreach for startups
-				& sales teams
-			</li>
-			<li>
-				<a target="_new" href="https://vanoma.com">Vanoma</a> – One-click industry research for beauty
-				brands
-			</li>
+			{#each INVESTMENTS as investment (investment.href)}
+				<li>
+					<a target="_blank" rel="noopener noreferrer" href={investment.href}>{investment.name}</a>
+					–
+					{investment.description}
+				</li>
+			{/each}
 		</ul>
 	</div>
 
 	<div>
 		<h2>Contact</h2>
-		<p>Wilson Hobbs lives in Brooklyn, New York.</p>
-		<p><a href="mailto:wilson@wilsonhobbs.com">wilson@wilsonhobbs.com</a></p>
+		<p>Wilson Hobbs lives in {AUTHOR.location}.</p>
+		<p><a href={`mailto:${AUTHOR.email}`}>{AUTHOR.email}</a></p>
 	</div>
-</main>
+</div>

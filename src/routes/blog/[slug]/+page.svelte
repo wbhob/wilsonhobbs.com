@@ -1,48 +1,77 @@
 <script lang="ts">
+	import Breadcrumb from '$lib/components/molecules/Breadcrumb.svelte';
+	import PageMeta from '$lib/components/molecules/PageMeta.svelte';
 	import Layout from '$lib/components/templates/Layout.svelte';
-	import { useOgImage } from '$lib/og';
+	import {
+		buildBreadcrumbJsonLd,
+		OG_IMAGE,
+		PERSON_JSON_LD,
+		SITE_NAME,
+		SITE_URL,
+		WEBSITE_JSON_LD
+	} from '$lib/site';
 
 	let { data } = $props();
+
+	let breadcrumbs = $derived([
+		{ name: 'Home', href: '/' },
+		{ name: 'Blog', href: '/blog' },
+		{ name: data.metadata.title }
+	]);
+
+	let postUrl = $derived(`${SITE_URL}/blog/${data.slug}`);
+
+	let jsonLd = $derived({
+		'@context': 'https://schema.org',
+		'@graph': [
+			WEBSITE_JSON_LD,
+			PERSON_JSON_LD,
+			buildBreadcrumbJsonLd(breadcrumbs),
+			{
+				'@type': 'BlogPosting',
+				'@id': `${postUrl}#article`,
+				headline: data.metadata.title,
+				description: data.metadata.description,
+				datePublished: data.metadata.isoDate,
+				dateModified: data.metadata.isoDate,
+				inLanguage: 'en-US',
+				url: postUrl,
+				mainEntityOfPage: {
+					'@type': 'WebPage',
+					'@id': postUrl
+				},
+				image: {
+					'@type': 'ImageObject',
+					url: OG_IMAGE.url,
+					width: OG_IMAGE.width,
+					height: OG_IMAGE.height
+				},
+				author: { '@id': `${SITE_URL}/#person` },
+				publisher: { '@id': `${SITE_URL}/#person` }
+			}
+		]
+	});
 </script>
 
-<svelte:head>
-	<title>{data.metadata.title} — Wilson Hobbs</title>
-	<meta name="description" content={data.metadata.description ?? ''} />
-	<meta name="author" content="Wilson Hobbs" />
-
-	<meta
-		property="og:image"
-		content={useOgImage({
-			title: data.metadata.title ?? '',
-			description: data.metadata.description ?? ''
-		})}
-	/>
-	<meta property="og:title" content={data.metadata.title ?? ''} />
-	<meta property="og:description" content={data.metadata.description ?? ''} />
-	<meta property="og:author" content="Wilson Hobbs" />
-	<meta property="og:type" content="article" />
-	<meta property="og:url" content={`https://wilsonhobbs.com/blog/${data.slug}`} />
-	<meta property="og:site_name" content="Wilson Hobbs" />
-	<meta property="og:locale" content="en_US" />
-	<!-- twitter -->
-	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:title" content={data.metadata.title ?? ''} />
-	<meta name="twitter:description" content={data.metadata.description ?? ''} />
-	<meta
-		name="twitter:image"
-		content={useOgImage({
-			title: data.metadata.title ?? '',
-			description: data.metadata.description ?? ''
-		})}
-	/>
-	<meta name="twitter:site" content="@wilsonsaccount" />
-	<meta name="twitter:creator" content="@wilsonsaccount" />
-	<meta name="twitter:url" content={`https://wilsonhobbs.com/blog/${data.slug}`} />
-</svelte:head>
+<PageMeta
+	title={`${data.metadata.title} — ${SITE_NAME}`}
+	ogTitle={data.metadata.title}
+	description={data.metadata.description}
+	path={`/blog/${data.slug}`}
+	markdownPath={`/blog/${data.slug}.md`}
+	type="article"
+	publishedTime={data.metadata.isoDate}
+	readingTimeMinutes={data.metadata.readingTimeMinutes}
+	{jsonLd}
+/>
 
 <Layout>
+	<Breadcrumb items={breadcrumbs} />
+
 	<article class="prose">
-		<p class="text-sm opacity-60">{data.metadata.formattedDate}</p>
+		<p class="text-sm text-gray-600">
+			<time datetime={data.metadata.isoDate}>{data.metadata.formattedDate}</time>
+		</p>
 		<h1>{data.metadata.title}</h1>
 		<div>
 			{@render data.component()}

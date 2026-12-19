@@ -1,47 +1,25 @@
 import { error } from '@sveltejs/kit';
-import type { PageLoad, RouteParams } from './$types';
+import { getPostBySlug } from '$lib/posts';
+import type { PageLoad } from './$types';
 
-const slugFromPath = (path: string) => path.match(/([\w-]+)\.(svelte\.md|md|svx)/i)?.[1] ?? null;
+export const load: PageLoad = ({ params }) => {
+	const post = getPostBySlug(params.slug);
 
-export const entries = async (): Promise<RouteParams[]> => {
-	const modules = import.meta.glob(`/src/lib/posts/*.{md,svx,svelte.md}`);
-	return Object.keys(modules)
-		.map((path) => ({
-			slug: slugFromPath(path) ?? ''
-		}))
-		.filter((entry) => !!entry.slug);
-};
-
-export const load: PageLoad = async ({ params }) => {
-	const modules = import.meta.glob(`/src/lib/posts/*.{md,svx,svelte.md}`);
-
-	let match: { path?: string; resolver?: App.MdsvexResolver } = {};
-	for (const [path, resolver] of Object.entries(modules)) {
-		if (slugFromPath(path) === params.slug) {
-			match = { path, resolver: resolver as unknown as App.MdsvexResolver };
-			break;
-		}
-	}
-
-	const post = await match?.resolver?.();
-
-	if (!post || !post.metadata.published) {
-		throw error(404); // Couldn't resolve the post
+	if (!post) {
+		throw error(404, 'Post not found');
 	}
 
 	return {
-		component: post.default,
-		slug: params.slug,
+		component: post.component,
+		slug: post.slug,
 		metadata: {
-			...post.metadata,
-			formattedDate: new Date(post.metadata.date).toLocaleDateString('en-US', {
-				year: 'numeric',
-				month: 'long',
-				day: 'numeric',
-				timeZone: 'UTC'
-			})
-		} satisfies App.PostMetadata
+			title: post.title,
+			date: post.date,
+			isoDate: post.isoDate,
+			formattedDate: post.formattedDate,
+			description: post.description,
+			published: post.published,
+			readingTimeMinutes: post.readingTimeMinutes
+		}
 	};
 };
-
-export const prerender = true;
