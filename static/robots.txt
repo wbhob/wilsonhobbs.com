@@ -11,16 +11,21 @@ Allow: /
 Content-Signal: search=yes, ai-input=yes, ai-train=yes
 
 User-agent: ClaudeBot
-Allow: /
-Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
 
 User-agent: Claude-SearchBot
 Allow: /
-Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 
 User-agent: Claude-User
 Allow: /
-Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 
 User-agent: Google-Extended
 Allow: /

@@ -29,6 +29,16 @@ const PERMISSIONS_POLICY = [
 const NO_VARY_SEARCH =
 	'params=("utm_source" "utm_medium" "utm_campaign" "utm_content" "utm_term" "gclid" "fbclid" "msclkid" "mc_cid" "mc_eid" "ref"), key-order';
 
+const ALLOWED_ANTHROPIC_SEARCH_UA = /claude-searchbot|claude-user/i;
+const BLOCKED_ANTHROPIC_SCRAPER_UA = /claudebot|anthropic|claude-web/i;
+
+function isBlockedAnthropicScraper(request: Request): boolean {
+	const ua = request.headers.get('user-agent');
+	if (!ua) return false;
+	if (ALLOWED_ANTHROPIC_SEARCH_UA.test(ua)) return false;
+	return BLOCKED_ANTHROPIC_SCRAPER_UA.test(ua);
+}
+
 function parseQuality(acceptHeader: string, targetType: string): number {
 	let best = 0;
 	for (const part of acceptHeader.split(',')) {
@@ -100,6 +110,21 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const method = request.method.toUpperCase();
 	const isReadMethod = method === 'GET' || method === 'HEAD';
 	const pathname = url.pathname;
+
+	if (pathname !== '/robots.txt' && isBlockedAnthropicScraper(request)) {
+		return new Response(method === 'HEAD' ? null : 'Forbidden', {
+			status: 403,
+			headers: {
+				'Content-Type': 'text/plain; charset=utf-8',
+				'Cache-Control': 'no-store',
+				'X-Robots-Tag': 'noindex',
+				'Strict-Transport-Security': 'max-age=63072000; includeSubDomains',
+				'X-Content-Type-Options': 'nosniff',
+				'X-Frame-Options': 'DENY',
+				'Referrer-Policy': 'strict-origin-when-cross-origin'
+			}
+		});
+	}
 
 	let response: Response;
 	let markdownLocation: string | null = null;
