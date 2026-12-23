@@ -6,13 +6,5 @@
 	"assets": {
 		"binding": "ASSETS",
 		"directory": ".svelte-kit/cloudflare"
-	},
-	"env": {
-		"production": {
-			"vars": {
-				"ENVIRONMENT": "production"
-			},
-			"routes": ["wilsonhobbs.com/*"]
-		}
 	}
 }
